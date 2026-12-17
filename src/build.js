@@ -26,7 +26,10 @@ const STATIC_HOST = PLATFORM !== null;
 const NETLIFY_HEADERS = "/*\n  Service-Worker-Allowed: /\n";
 
 function readWispUrl(raw, variable) {
-  const text = String(raw ?? "").trim();
+  // Accept http(s):// addresses too, mapping them to the matching ws(s):// scheme
+  const text = String(raw ?? "")
+    .trim()
+    .replace(/^http(s?):\/\//i, (_, secure) => `ws${secure}://`);
   if (!text) return null;
   const fail = reason => {
     console.error(chalk.red(`Invalid ${variable} entry "${text}": ${reason}`));
